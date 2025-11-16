@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея-слайдер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .gallery-container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .gallery {
+            position: relative;
+            margin: 0 auto 30px;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .slides-container {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            flex: 0 0 33.333%;
+            padding: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .slide:hover {
+            transform: scale(1.03);
+        }
+
+        .slide img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: block;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            color: #2c3e50;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background-color: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev {
+            left: 15px;
+        }
+
+        .next {
+            right: 15px;
+        }
+
+        .pager {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .page-indicator {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #bdc3c7;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-dot.active {
+            background-color: #3498db;
+            transform: scale(1.2);
+        }
+
+        .page-info {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 500;
+            background-color: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            .slide {
+                flex: 0 0 100%;
+            }
+            
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .slide img {
+                height: 250px;
+            }
+            
+            .gallery-container {
+                padding: 20px;
+            }
+        }
+
+        /* Анимация для активного слайда */
+        @keyframes pulse {
+            0% { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); }
+            50% { box-shadow: 0 5px 20px rgba(52, 152, 219, 0.5); }
+            100% { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); }
+        }
+
+        .slide.active img {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="gallery-container">
+        <h1>Галерея изображений</h1>
+        
+        <div class="gallery">
+            <button class="nav-btn prev">❮</button>
+            <button class="nav-btn next">❯</button>
+            
+            <div class="slides-container">
+                <!-- Слайды будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="pager">
+            <div class="page-info">
+                <span id="current-page">1</span> / <span id="total-pages">3</span>
+            </div>
+            <div class="page-indicator">
+                <!-- Индикаторы страниц будут добавлены через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Массив с данными изображений
+        const images = [
+            { src: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb', alt: 'Горный пейзаж' },
+            { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05', alt: 'Лесной пейзаж' },
+            { src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e', alt: 'Природа' },
+            { src: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e', alt: 'Зеленый лес' },
+            { src: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff', alt: 'Горы' },
+            { src: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470', alt: 'Озеро' },
+            { src: 'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1', alt: 'Пляж' },
+            { src: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000', alt: 'Лавандовые поля' }
+        ];
+
+        // Элементы DOM
+        const slidesContainer = document.querySelector('.slides-container');
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        const currentPageElement = document.getElementById('current-page');
+        const totalPagesElement = document.getElementById('total-pages');
+        const pageIndicator = document.querySelector('.page-indicator');
+
+        // Переменные состояния
+        let currentPage = 0;
+        let slidesPerView = 3; // По умолчанию 3 изображения на десктопе
+
+        // Функция для определения количества слайдов на экране
+        function updateSlidesPerView() {
+            if (window.innerWidth <= 768) {
+                slidesPerView = 1;
+            } else {
+                slidesPerView = 3;
+            }
+            updateGallery();
+        }
+
+        // Функция для создания слайдов
+        function createSlides() {
+            slidesContainer.innerHTML = '';
+            
+            images.forEach((image, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                
+                const img = document.createElement('img');
+                img.src = image.src;
+                img.alt = image.alt;
+                
+                slide.appendChild(img);
+                slidesContainer.appendChild(slide);
+            });
+        }
+
+        // Функция для обновления галереи
+        function updateGallery() {
+            const totalPages = Math.ceil(images.length / slidesPerView);
+            const translateX = -currentPage * (100 / slidesPerView);
+            
+            slidesContainer.style.transform = `translateX(${translateX}%)`;
+            
+            // Обновляем информацию о страницах
+            currentPageElement.textContent = currentPage + 1;
+            totalPagesElement.textContent = totalPages;
+            
+            // Обновляем индикаторы страниц
+            updatePageIndicators(totalPages);
+            
+            // Обновляем активные слайды
+            updateActiveSlides();
+        }
+
+        // Функция для создания индикаторов страниц
+        function updatePageIndicators(totalPages) {
+            pageIndicator.innerHTML = '';
+            
+            for (let i = 0; i < totalPages; i++) {
+                const dot = document.createElement('div');
+                dot.className = `page-dot ${i === currentPage ? 'active' : ''}`;
+                dot.addEventListener('click', () => {
+                    currentPage = i;
+                    updateGallery();
+                });
+                pageIndicator.appendChild(dot);
+            }
+        }
+
+        // Функция для обновления активных слайдов
+        function updateActiveSlides() {
+            const slides = document.querySelectorAll('.slide');
+            
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                
+                // Определяем, находится ли слайд в текущей видимой области
+                const startIndex = currentPage * slidesPerView;
+                const endIndex = startIndex + slidesPerView - 1;
+                
+                if (index >= startIndex && index <= endIndex) {
+                    slide.classList.add('active');
+                }
+            });
+        }
+
+        // Функция для перехода к следующей странице
+        function nextPage() {
+            const totalPages = Math.ceil(images.length / slidesPerView);
+            
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+            } else {
+                currentPage = 0; // Возврат к первой странице
+            }
+            
+            updateGallery();
+        }
+
+        // Функция для перехода к предыдущей странице
+        function prevPage() {
+            const totalPages = Math.ceil(images.length / slidesPerView);
+            
+            if (currentPage > 0) {
+                currentPage--;
+            } else {
+                currentPage = totalPages - 1; // Переход к последней странице
+            }
+            
+            updateGallery();
+        }
+
+        // Инициализация галереи
+        function initGallery() {
+            createSlides();
+            updateSlidesPerView();
+            
+            // Обработчики событий для кнопок навигации
+            prevBtn.addEventListener('click', prevPage);
+            nextBtn.addEventListener('click', nextPage);
+            
+            // Обработчик изменения размера окна
+            window.addEventListener('resize', updateSlidesPerView);
+        }
+
+        // Запуск галереи при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGallery);
+    </script>
+</body>
+</html>
